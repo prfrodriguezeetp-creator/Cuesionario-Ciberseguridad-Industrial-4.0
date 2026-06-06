@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ciberseguridad Industrial 4.0 · Práctica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+            background: linear-gradient(145deg, #f4f7fc 0%, #e6ecf5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.2rem;
+            margin: 0;
+        }
+
+        .quiz-wrapper {
+            max-width: 960px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.93);
+            backdrop-filter: blur(6px);
+            border-radius: 2.5rem;
+            box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.25);
+            padding: 2.2rem 2rem 1.8rem;
+            transition: all 0.2s;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 4px solid #2a7faa;
+            padding-bottom: 0.8rem;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #1a4f7a, #c06b2b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .header .sub {
+            color: #2a5f7a;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-top: 0.2rem;
+        }
+
+        /* Barra de progreso */
+        .progress-area {
+            background: #e2e8f0;
+            border-radius: 3rem;
+            padding: 0.6rem 1.2rem;
+            margin-bottom: 1.6rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.8rem 1.5rem;
+        }
+
+        .progress-bar-wrapper {
+            flex: 1;
+            min-width: 120px;
+            height: 14px;
+            background: #cbd5e1;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2a7faa, #4aa3cf);
+            border-radius: 30px;
+            transition: width 0.35s ease;
+        }
+
+        .progress-text {
+            font-weight: 700;
+            color: #1a3f5a;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .question-counter {
+            background: #fcd9b8;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-weight: 700;
+            color: #5a3a1a;
+            font-size: 0.9rem;
+        }
+
+        /* Tarjeta de pregunta */
+        .question-card {
+            background: #ffffff;
+            border-radius: 1.8rem;
+            padding: 1.6rem 1.8rem;
+            margin-bottom: 0.8rem;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+            border-left: 7px solid #2a7faa;
+            border-right: 1px solid #e0e8f0;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #1a2a4a;
+            line-height: 1.5;
+            margin-bottom: 1.2rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.7rem 1.2rem;
+            border-radius: 1.2rem;
+            background: #f8faff;
+            border: 2px solid #dce3ed;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, transform 0.1s;
+        }
+
+        .option:hover {
+            background: #ecf3ff;
+            border-color: #8ab3d1;
+        }
+
+        .option input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.3rem;
+            height: 1.3rem;
+            border: 2px solid #2a7faa;
+            border-radius: 50%;
+            cursor: pointer;
+            background: white;
+            flex-shrink: 0;
+        }
+
+        .option input[type="radio"]:checked {
+            background-color: #2a7faa;
+            border-color: #2a7faa;
+            box-shadow: inset 0 0 0 3px white;
+        }
+
+        .option label {
+            flex: 1;
+            font-size: 0.98rem;
+            line-height: 1.4;
+            cursor: pointer;
+            color: #1f2a4a;
+            font-weight: 500;
+        }
+
+        /* Feedback inmediato */
+        .feedback-box {
+            margin-top: 1rem;
+            padding: 0.9rem 1.2rem;
+            border-radius: 1.2rem;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .feedback-box.correct {
+            display: block;
+            background: #e2f7e6;
+            border-left: 6px solid #2a8a4a;
+            color: #1a4a2a;
+        }
+
+        .feedback-box.incorrect {
+            display: block;
+            background: #fde8e8;
+            border-left: 6px solid #cc3333;
+            color: #5a1a1a;
+        }
+
+        .feedback-box .fb-title {
+            font-weight: 800;
+            margin-right: 0.5rem;
+        }
+
+        .feedback-box .fb-explain {
+            margin-top: 0.3rem;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        /* Navegación */
+        .nav-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.8rem;
+            margin-top: 0.8rem;
+        }
+
+        .btn {
+            border: none;
+            font-weight: 700;
+            padding: 0.6rem 1.8rem;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary {
+            background: #2a7faa;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #1f6a8f;
+        }
+
+        .btn-secondary {
+            background: #e67e22;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #d46a10;
+        }
+
+        .btn-success {
+            background: #3a9a5a;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #2f824a;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Resultados finales */
+        #finalResults {
+            display: none;
+            margin-top: 1.5rem;
+            background: #f0f7ff;
+            border-radius: 1.8rem;
+            padding: 1.8rem;
+            border: 2px solid #2a7faa;
+        }
+
+        #finalResults h2 {
+            color: #1a4f7a;
+            text-align: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .result-summary {
+            font-size: 1.3rem;
+            text-align: center;
+            font-weight: 700;
+            color: #1a3f5a;
+            margin-bottom: 1.2rem;
+        }
+
+        .result-detail {
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 1rem;
+            padding: 0.5rem;
+        }
+
+        .result-item {
+            padding: 0.4rem 0.8rem;
+            border-bottom: 1px solid #e0e8f0;
+            display: flex;
+            gap: 0.6rem;
+            align-items: baseline;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-item .r-icon {
+            min-width: 28px;
+            font-weight: 700;
+        }
+        .result-item .r-icon.correct {
+            color: #2a8a4a;
+        }
+        .result-item .r-icon.incorrect {
+            color: #cc3333;
+        }
+
+        .result-item .r-text {
+            font-size: 0.9rem;
+            color: #1a2a4a;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #8a9aaa;
+            margin-top: 1.2rem;
+            border-top: 1px solid #e0e8f0;
+            padding-top: 0.8rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 700px) {
+            .quiz-wrapper {
+                padding: 1.2rem;
+            }
+            .header h1 {
+                font-size: 1.7rem;
+            }
+            .question-text {
+                font-size: 1rem;
+            }
+            .option label {
+                font-size: 0.9rem;
+            }
+            .btn {
+                padding: 0.5rem 1.2rem;
+                font-size: 0.85rem;
+            }
+            .progress-area {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.4rem;
+            }
+            .progress-bar-wrapper {
+                min-width: 80px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .quiz-wrapper {
+                padding: 0.8rem;
+                border-radius: 1.5rem;
+            }
+            .question-card {
+                padding: 1rem;
+            }
+            .option {
+                padding: 0.5rem 0.8rem;
+                gap: 0.5rem;
+            }
+            .option label {
+                font-size: 0.82rem;
+            }
+            .nav-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .nav-buttons .btn {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-wrapper">
+    <div class="header">
+        <h1>🔐 Ciberseguridad Industrial 4.0</h1>
+        <div class="sub">20 preguntas · retroalimentación inmediata · orden aleatorio</div>
+    </div>
+
+    <!-- Barra de progreso -->
+    <div class="progress-area">
+        <div class="progress-bar-wrapper">
+            <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <span class="progress-text" id="progressText">0 / 20</span>
+        <span class="question-counter" id="questionCounter">Pregunta 1 / 20</span>
+    </div>
+
+    <!-- Contenedor de pregunta -->
+    <div id="questionContainer"></div>
+
+    <!-- Navegación -->
+    <div class="nav-buttons">
+        <button id="prevBtn" class="btn btn-secondary" disabled>◀ Anterior</button>
+        <button id="nextBtn" class="btn btn-primary">Siguiente ▶</button>
+        <button id="finishBtn" class="btn btn-success" style="display:none;">📊 Ver resultados</button>
+    </div>
+
+    <!-- Resultados finales -->
+    <div id="finalResults"></div>
+
+    <footer>📌 Selecciona una opción para recibir retroalimentación inmediata.</footer>
+</div>
+
+<script>
+    // ========================================================================
+    //  BANCO DE PREGUNTAS (20 preguntas con justificaciones)
+    // ========================================================================
+    const BANK = [
+        {
+            text: "Durante una auditoría en la 'Zona de Convergencia', se detecta que los comandos lógicos alteran procesos físicos sin validación intermedia. ¿Cuál es el riesgo crítico inmediato?",
+            options: [
+                "Ejecutar un ataque cinético sobre los activos.",
+                "Vulnerar la confidencialidad de los algoritmos.",
+                "Perder la trazabilidad de los logs de auditoría.",
+                "Duplicar las identidades de los nodos remotos.",
+                "Exponer el código fuente a redes externas IT."
+            ],
+            correct: 0,
+            explanation: "La zona de convergencia es donde lo digital controla lo físico. Un fallo en esta intersección permite ataques cinéticos, donde la vulneración lógica provoca accidentes físicos reales. Los otros distractores se refieren a riesgos lógicos o administrativos menores en comparación con el impacto físico."
+        },
+        {
+            text: "En un modelo RBAC para una planta automatizada, un 'Docente' requiere supervisar prácticas sin alterar la configuración del PLC. ¿Qué permiso es técnica y jerárquicamente correcto?",
+            options: [
+                "Acceder a los registros de actividad del sistema.",
+                "Gestionar la creación de nuevas identidades IAM.",
+                "Configurar los parámetros críticos del variador.",
+                "Revocar los certificados de los nodos de la red.",
+                "Modificar el firmware de los brazos robóticos."
+            ],
+            correct: 0,
+            explanation: "Según el modelo RBAC, el rol de Docente tiene acceso a supervisión de prácticas y registros de actividad. Los permisos de configuración (C), gestión de identidades (B) y revocación (D) corresponden exclusivamente al rol de Administrador."
+        },
+        {
+            text: "Un sistema de autenticación multifactor (MFA) industrial se implementa para reducir ataques de suplantación. ¿Qué combinación cumple estrictamente con el principio de tres factores?",
+            options: [
+                "Usar tarjeta, huella dactilar y una contraseña.",
+                "Usar una clave, un pin numérico y un token.",
+                "Usar un iris, una huella y el rostro completo.",
+                "Usar dos tarjetas RFID y una clave de acceso.",
+                "Usar una firma digital y un certificado de red."
+            ],
+            correct: 0,
+            explanation: "El MFA combina 'lo que sabes' (contraseña), 'lo que tienes' (tarjeta/token) y 'lo que eres' (biometría). Las opciones B, C, D y E repiten categorías de factores (solo conocimiento, solo biometría o solo posesión), invalidando el propósito del MFA industrial."
+        },
+        {
+            text: "Al finalizar un proyecto, un contratista externo mantiene sus credenciales activas en el sistema. ¿Qué fase del ciclo de vida de identidad se ha vulnerado?",
+            options: [
+                "Ejecutar el proceso de deprovisioning automático.",
+                "Iniciar la etapa de onboarding de nuevos roles.",
+                "Gestionar los privilegios durante la vida activa.",
+                "Auditar la base de datos de identidades únicas.",
+                "Validar la cadena de confianza en la emisión PKI."
+            ],
+            correct: 0,
+            explanation: "El 'Peligro del Exalumno' ocurre cuando no se revocan los accesos al egresar (deprovisioning), creando una puerta trasera permanente. El onboarding es el inicio (B), y la gestión de privilegios es la fase intermedia (C), no el cierre de accesos."
+        },
+        {
+            text: "Se intercepta el tráfico entre un operario y un robot, permitiendo que un tercero lea los planos de producción. ¿Qué pilar de la criptografía ha fallado?",
+            options: [
+                "Garantizar la confidencialidad de la información.",
+                "Asegurar la integridad de los comandos enviados.",
+                "Verificar la autenticidad del remitente original.",
+                "Impedir el repudio de las acciones ejecutadas.",
+                "Mantener la disponibilidad de la red industrial."
+            ],
+            correct: 0,
+            explanation: "La confidencialidad impide el espionaje, asegurando que solo el destinatario lea los datos de producción. La integridad (B) evita alteraciones y la autenticidad (C) evita el spoofing, pero el acceso no autorizado a la lectura es un fallo de confidencialidad."
+        },
+        {
+            text: "Un atacante inyecta coordenadas falsas en un brazo robótico mediante un ataque de 'Hombre en el medio'. ¿Qué medida técnica impide esto de raíz?",
+            options: [
+                "Implementar un cifrado extremo a extremo (E2E).",
+                "Utilizar biometría para el acceso a la consola.",
+                "Realizar auditorías semanales de cuentas huérfanas.",
+                "Cambiar las contraseñas de los PLC mensualmente.",
+                "Instalar un firewall perimetral en la red de IT."
+            ],
+            correct: 0,
+            explanation: "El cifrado E2E mediante protocolos como TLS 1.3 u OPC UA asegura que ni los switches ni atacantes en la red puedan leer o alterar los comandos en tránsito. Las medidas de identidad (B, C, D) no protegen el dato una vez que viaja por el cable."
+        },
+        {
+            text: "Una máquina recibe un comando de apagado, pero el receptor lo rechaza porque el certificado del emisor figura en la CRL. ¿Qué proceso ocurrió?",
+            options: [
+                "Consultar la lista de revocación de certificados.",
+                "Verificar la firma de la Autoridad Certificadora.",
+                "Emitir una nueva identidad única para el nodo.",
+                "Validar la cadena de confianza del dispositivo.",
+                "Cifrar el túnel de datos mediante el protocolo TLS."
+            ],
+            correct: 0,
+            explanation: "Las listas CRL (Certificate Revocation List) se utilizan específicamente para invalidar certificados comprometidos durante el proceso de revocación. La verificación de la firma (B) y la cadena de confianza (D) son pasos previos a la comprobación de revocación."
+        },
+        {
+            text: "¿Cuál es la diferencia fundamental entre un fallo de software en IT y un incidente de ciberseguridad en OT?",
+            options: [
+                "Producir riesgos vitales y daños estructurales.",
+                "Generar una pantalla azul en los terminales.",
+                "Requ erir la reinstalación del sistema operativo.",
+                "Afectar la base de datos de los clientes web.",
+                "Interrumpir el flujo de correos electrónicos."
+            ],
+            correct: 0,
+            explanation: "En automatización industrial, un fallo no resulta en una 'pantalla azul', sino en riesgos vitales y daños físicos reales (ataque cinético). Los distractores B, C, D y E describen consecuencias típicas del entorno IT que no capturan la gravedad del entorno físico OT."
+        },
+        {
+            text: "En un escenario de 'Gemelo Digital Comprometido', los operarios toman decisiones erróneas basadas en datos falsos. ¿Cómo se clasifica este ataque?",
+            options: [
+                "Alteración de datos simulados en tiempo real.",
+                "Inyección de malware en el servidor de correo.",
+                "Robo de identidad de un administrador de red.",
+                "Sobrecarga de tráfico en los switches locales.",
+                "Eliminación de los registros históricos de logs."
+            ],
+            correct: 0,
+            explanation: "El compromiso del gemelo digital implica la alteración de datos simulados, lo que induce a error a los operarios en el mundo físico. Los demás distractores son ataques lógicos que no necesariamente utilizan la simulación como vector de engaño cinético."
+        },
+        {
+            text: "Se desea aplicar el 'Principio de Mínimo Privilegio' a un alumno en el taller. Según el material, ¿qué restricción es mandatoria?",
+            options: [
+                "Limitar el acceso a máquinas y horario lectivo.",
+                "Denegar el uso de cualquier sistema biométrico.",
+                "Impedir la visualización de los planos técnicos.",
+                "Restringir el acceso a la zona de convergencia.",
+                "Prohibir el uso de dispositivos móviles en red."
+            ],
+            correct: 0,
+            explanation: "El perfil del Alumno tiene acceso limitado a máquinas, solo en horario lectivo y sin permisos de configuración. Las otras opciones son restricciones generales que no están definidas específicamente para el rol de alumno en el esquema RBAC presentado."
+        },
+        {
+            text: "¿Qué beneficio técnico aporta la PKI al ser considerada el 'DNI de las máquinas'?",
+            options: [
+                "Establecer una identidad única e intransferible.",
+                "Aumentar la velocidad de transmisión de datos.",
+                "Eliminar la necesidad de usar firewalls físicos.",
+                "Reducir el consumo energético de los sensores.",
+                "Facilitar la programación de la lógica del PLC."
+            ],
+            correct: 0,
+            explanation: "La PKI permite que cada dispositivo tenga un certificado que funciona como una identidad única, permitiendo validar quién es antes de ejecutar comandos. No influye en la velocidad (B), energía (D) o facilidad de programación (E)."
+        },
+        {
+            text: "Un atacante vulnera la protección térmica de un variador para provocar un incendio. ¿Cuál es el vector de ataque lógico utilizado?",
+            options: [
+                "Modificar los parámetros de control del motor.",
+                "Sustraer las claves de cifrado del túnel E2E.",
+                "Bloquear el acceso de los operarios al taller.",
+                "Clonar la tarjeta RFID de un docente de área.",
+                "Desactivar el sistema de autenticación biométrica."
+            ],
+            correct: 0,
+            explanation: "El escenario de motor sobrecalentado ocurre cuando un atacante altera la protección térmica de un variador para operar a temperaturas críticas. Esto se logra modificando parámetros de control lógico que tienen consecuencias cinéticas."
+        },
+        {
+            text: "En el sistema de 'Defensa en Profundidad', ¿cuál es la función de la Capa 2?",
+            options: [
+                "Proteger la comunicación entre las máquinas.",
+                "Gestionar quién entra al sistema mediante IAM.",
+                "Resguardar la intersección entre lo físico y IT.",
+                "Formar a los operarios en riesgos cinéticos.",
+                "Auditar el ciclo de vida de las identidades."
+            ],
+            correct: 0,
+            explanation: "La Capa 2 se centra en la Criptografía E2E, protegiendo cómo hablan las máquinas mediante certificados y cifrado. La Capa 1 gestiona el acceso (B) y la Capa 3 la convergencia (C)."
+        },
+        {
+            text: "¿Por qué la biometría industrial es superior a las contraseñas tradicionales en un taller?",
+            options: [
+                "Eliminar el riesgo de compartir credenciales.",
+                "Permitir el acceso múltiple con una sola clave.",
+                "Facilitar la recuperación de cuentas olvidadas.",
+                "Evitar el uso de lectores de tarjetas físicos.",
+                "Reducir el tiempo de respuesta de los motores."
+            ],
+            correct: 0,
+            explanation: "La biometría industrial (huella, rostro, iris) elimina el riesgo de compartir contraseñas entre operarios, garantizando que la identidad sea intransferible. No tiene relación con el rendimiento del motor (E) y sigue requiriendo lectores (D)."
+        },
+        {
+            text: "Un comando es enviado y el emisor intenta negar haberlo hecho tras un accidente. ¿Qué propiedad técnica impide esta negación?",
+            options: [
+                "Garantizar el no repudio de cada comando.",
+                "Asegurar la autenticidad de la fuente origen.",
+                "Mantener la integridad de la cadena de datos.",
+                "Validar la confidencialidad de la instrucción.",
+                "Confirmar la disponibilidad del nodo receptor."
+            ],
+            correct: 0,
+            explanation: "El no repudio garantiza la trazabilidad legal y técnica de cada comando, impidiendo que el remitente niegue su autoría. La autenticidad (B) solo verifica quién es, pero el no repudio es lo que impide la negación posterior."
+        },
+        {
+            text: "¿Qué protocolo es mencionado como estándar industrial para implementar seguridad integrada en túneles de datos?",
+            options: [
+                "Implementar OPC UA con seguridad activa.",
+                "Utilizar HTTP para la consola de gestión.",
+                "Configurar FTP para la descarga de planos.",
+                "Usar Telnet para la comunicación con PLC.",
+                "Establecer redes mediante protocolos POP3."
+            ],
+            correct: 0,
+            explanation: "El material cita explícitamente a OPC UA (junto con TLS 1.3 e IPSec) como estándares para implementar túneles de datos seguros. Los otros protocolos listados (B, C, D, E) son inseguros o no aptos para el control industrial moderno."
+        },
+        {
+            text: "Al diseñar un plan de respuesta a incidentes cinéticos, ¿cuál debe ser la prioridad absoluta?",
+            options: [
+                "Proteger la integridad física de las personas.",
+                "Recuperar la base de datos de los clientes IT.",
+                "Reiniciar los servidores de archivos de oficina.",
+                "Cambiar las llaves criptográficas de la red.",
+                "Actualizar el firmware de los routers wifi."
+            ],
+            correct: 0,
+            explanation: "La conclusión del modelo de defensa es que proteger la red es proteger a las personas, ya que la ciberseguridad industrial es seguridad operativa. En un incidente cinético, la vida humana prima sobre la recuperación de datos lógicos (B) o de oficina (C)."
+        },
+        {
+            text: "En el proceso de PKI, ¿qué entidad es responsable de firmar el certificado de un dispositivo industrial?",
+            options: [
+                "Validar mediante la Autoridad de Certificación.",
+                "Consultar el registro de los logs de auditoría.",
+                "Verificar la identidad en el servidor de IAM.",
+                "Autenticar el acceso con el factor biométrico.",
+                "Cifrar el mensaje con la clave pública local."
+            ],
+            correct: 0,
+            explanation: "En el paso de Emisión, la Autoridad de Certificación (CA) es la encargada de firmar el certificado del dispositivo. Las otras opciones describen procesos de verificación o cifrado que ocurren después de la emisión."
+        },
+        {
+            text: "¿Cuál es el impacto principal de una 'cuenta huérfana' en un entorno industrial regulado?",
+            options: [
+                "Crear una puerta trasera para accesos ilegales.",
+                "Reducir el ancho de banda de la red interna.",
+                "Aumentar la latencia en el control de robots.",
+                "Provocar un reinicio inesperado de los PLC.",
+                "Descalibrar los sensores de temperatura OT."
+            ],
+            correct: 0,
+            explanation: "Las cuentas huérfanas (exalumnos o exempleados no dados de baja) funcionan como puertas traseras permanentes para atacantes. No afectan directamente el rendimiento físico (B, C) o la calibración (E) a menos que sean usadas activamente para un ataque."
+        },
+        {
+            text: "Si se desea implementar un sistema de 'Identidad Única' para auditoría, ¿qué requisito es indispensable?",
+            options: [
+                "Asegurar que cada identidad sea intransferible.",
+                "Permitir el uso de cuentas genéricas de grupo.",
+                "Habilitar el acceso sin contraseña en el taller.",
+                "Rotar los roles de usuario de forma diaria.",
+                "Utilizar certificados digitales autofirmados."
+            ],
+            correct: 0,
+            explanation: "La identidad única es la base de la auditoría en entornos regulados porque es intransferible. El uso de cuentas genéricas (B) o la falta de contraseñas (C) destruiría la capacidad de auditar acciones individuales."
+        }
+    ];
+
+    // ========================================================================
+    //  ESTADO
+    // ========================================================================
+    let questions = [];
+    let userAnswers = [];
+    let currentIndex = 0;
+    let finished = false;
+    const totalQuestions = 20;
+
+    // DOM
+    const container = document.getElementById('questionContainer');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const questionCounter = document.getElementById('questionCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const finishBtn = document.getElementById('finishBtn');
+    const finalResults = document.getElementById('finalResults');
+
+    // ========================================================================
+    //  FUNCIONES DE SEGURIDAD (bloqueos)
+    // ========================================================================
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'F12' ||
+            (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i')) ||
+            (e.ctrlKey && (e.key === 'U' || e.key === 'u')) ||
+            (e.ctrlKey && (e.key === 'S' || e.key === 's')) ||
+            (e.ctrlKey && e.shiftKey && (e.key === 'J' || e.key === 'j')) ||
+            (e.ctrlKey && (e.key === 'C' || e.key === 'c')) ||
+            (e.ctrlKey && (e.key === 'V' || e.key === 'v')) ||
+            (e.ctrlKey && (e.key === 'X' || e.key === 'x')) ||
+            (e.ctrlKey && (e.key === 'A' || e.key === 'a'))) {
+            e.preventDefault();
+            return false;
+        }
+    });
+
+    document.addEventListener('contextmenu', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('dragstart', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('copy', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('paste', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('cut', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('selectstart', function(e) { e.preventDefault(); return false; });
+
+    document.addEventListener('touchmove', function(e) {
+        if (e.target.closest('.quiz-wrapper')) return;
+        e.preventDefault();
+    }, { passive: false });
+
+    // ========================================================================
+    //  UTILIDADES
+    // ========================================================================
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function prepareQuestions() {
+        const shuffledBank = shuffleArray([...BANK]);
+        const prepared = shuffledBank.map(q => {
+            const opts = q.options.slice();
+            const correctText = opts[q.correct];
+            const shuffledOpts = shuffleArray(opts);
+            const newCorrect = shuffledOpts.indexOf(correctText);
+            return {
+                text: q.text,
+                options: shuffledOpts,
+                correct: newCorrect,
+                explanation: q.explanation
+            };
+        });
+        return prepared;
+    }
+
+    // ========================================================================
+    //  RENDERIZADO
+    // ========================================================================
+
+    function renderQuestion(index) {
+        if (!questions.length) return;
+        const q = questions[index];
+        const selected = userAnswers[index];
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+
+        let optionsHtml = '';
+        q.options.forEach((opt, idx) => {
+            const letter = letters[idx] || '?';
+            const checked = (selected === idx);
+            optionsHtml += `
+                <div class="option" data-optindex="${idx}">
+                    <input type="radio" name="question" value="${idx}" id="opt_${idx}" ${checked ? 'checked' : ''}>
+                    <label for="opt_${idx}"><strong>${letter})</strong> ${opt}</label>
+                </div>
+            `;
+        });
+
+        let feedbackHtml = '';
+        if (selected !== null) {
+            const isCorrect = (selected === q.correct);
+            const correctLetter = letters[q.correct];
+            const correctText = q.options[q.correct];
+            const fbClass = isCorrect ? 'correct' : 'incorrect';
+            const fbTitle = isCorrect ? '✅ Correcto' : '❌ Incorrecto';
+            feedbackHtml = `
+                <div class="feedback-box ${fbClass}">
+                    <span class="fb-title">${fbTitle}</span>
+                    <span>La respuesta correcta es <strong>${correctLetter}) ${correctText}</strong>.</span>
+                    <div class="fb-explain">${q.explanation}</div>
+                </div>
+            `;
+        } else {
+            feedbackHtml = `
+                <div class="feedback-box" style="display:block; background:#f0f4fa; border-left-color:#8ab3d1; color:#1a3f5a;">
+                    ⚡ Selecciona una opción para recibir retroalimentación.
+                </div>
+            `;
+        }
+
+        const html = `
+            <div class="question-card">
+                <div class="question-text">${q.text}</div>
+                <div class="options">${optionsHtml}</div>
+                ${feedbackHtml}
+            </div>
+        `;
+        container.innerHTML = html;
+
+        // Event listeners para selección
+        const optionDivs = document.querySelectorAll('.option');
+        optionDivs.forEach(div => {
+            const radio = div.querySelector('input[type="radio"]');
+            const optIndex = parseInt(div.getAttribute('data-optindex'), 10);
+            if (radio) {
+                radio.addEventListener('change', function() {
+                    if (this.checked) {
+                        selectOption(optIndex);
+                    }
+                });
+            }
+            div.addEventListener('click', function(e) {
+                if (e.target.tagName !== 'INPUT') {
+                    const radioInside = this.querySelector('input');
+                    if (radioInside && !radioInside.checked) {
+                        radioInside.checked = true;
+                        selectOption(optIndex);
+                    }
+                }
+            });
+        });
+
+        // Actualizar barra de progreso y contadores
+        const answered = userAnswers.filter(a => a !== null).length;
+        const progress = Math.round((answered / totalQuestions) * 100);
+        progressFill.style.width = progress + '%';
+        progressText.textContent = `${answered} / ${totalQuestions}`;
+        questionCounter.textContent = `Pregunta ${index+1} / ${totalQuestions}`;
+
+        prevBtn.disabled = (index === 0);
+        if (index === totalQuestions - 1) {
+            nextBtn.style.display = 'none';
+            finishBtn.style.display = 'inline-flex';
+        } else {
+            nextBtn.style.display = 'inline-flex';
+            finishBtn.style.display = 'none';
+        }
+
+        if (answered === totalQuestions && index === totalQuestions - 1) {
+            finishBtn.style.display = 'inline-flex';
+        }
+    }
+
+    function selectOption(index) {
+        if (finished) return;
+        userAnswers[currentIndex] = index;
+        renderQuestion(currentIndex);
+    }
+
+    // ========================================================================
+    //  NAVEGACIÓN
+    // ========================================================================
+
+    function goPrev() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion(currentIndex);
+        }
+    }
+
+    function goNext() {
+        if (currentIndex < totalQuestions - 1) {
+            currentIndex++;
+            renderQuestion(currentIndex);
+        }
+    }
+
+    function finishQuiz() {
+        const answered = userAnswers.filter(a => a !== null).length;
+        if (answered < totalQuestions) {
+            if (!confirm(`⚠️ Aún faltan ${totalQuestions - answered} pregunta(s) por responder. ¿Finalizar de todas formas?`)) {
+                return;
+            }
+        }
+        finished = true;
+        showFinalResults();
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+        finishBtn.style.display = 'none';
+    }
+
+    // ========================================================================
+    //  RESULTADOS FINALES
+    // ========================================================================
+
+    function showFinalResults() {
+        let correctCount = 0;
+        let details = '';
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+
+        for (let i = 0; i < questions.length; i++) {
+            const q = questions[i];
+            const userAns = userAnswers[i];
+            const isCorrect = (userAns === q.correct);
+            if (isCorrect) correctCount++;
+            const icon = isCorrect ? '✅' : '❌';
+            const userShow = (userAns !== null) ? letters[userAns] : '—';
+            const correctShow = letters[q.correct];
+            details += `
+                <div class="result-item">
+                    <span class="r-icon ${isCorrect ? 'correct' : 'incorrect'}">${icon}</span>
+                    <span class="r-text"><strong>Pregunta ${i+1}</strong> — Tu respuesta: ${userShow} | Correcta: ${correctShow}</span>
+                </div>
+            `;
+        }
+
+        const percent = Math.round((correctCount / totalQuestions) * 100);
+        finalResults.innerHTML = `
+            <h2>📊 Resultado Final</h2>
+            <div class="result-summary">🎯 Aciertos: ${correctCount} de ${totalQuestions} (${percent}%)</div>
+            <div class="result-detail">${details}</div>
+            <div style="text-align:center; margin-top:1rem;">
+                <button id="closeResultsBtn" class="btn btn-secondary">✖ Cerrar resumen</button>
+            </div>
+        `;
+        finalResults.style.display = 'block';
+        document.querySelectorAll('.option input[type="radio"]').forEach(r => r.disabled = true);
+        document.getElementById('closeResultsBtn').addEventListener('click', function() {
+            finalResults.style.display = 'none';
+        });
+    }
+
+    // ========================================================================
+    //  INICIALIZACIÓN
+    // ========================================================================
+
+    function initQuiz() {
+        questions = prepareQuestions();
+        userAnswers = new Array(totalQuestions).fill(null);
+        currentIndex = 0;
+        finished = false;
+        finalResults.style.display = 'none';
+        prevBtn.style.display = 'inline-flex';
+        nextBtn.style.display = 'inline-flex';
+        finishBtn.style.display = 'none';
+        prevBtn.disabled = true;
+        renderQuestion(0);
+    }
+
+    // Eventos
+    prevBtn.addEventListener('click', goPrev);
+    nextBtn.addEventListener('click', goNext);
+    finishBtn.addEventListener('click', finishQuiz);
+
+    initQuiz();
+</script>
+
+</body>
+</html>
